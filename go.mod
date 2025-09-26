@@ -10,7 +10,7 @@ require (
 	github.com/tailscale/hujson v0.0.0-20221223112325-20486734a56a
 	go.uber.org/zap v1.27.0
 	golang.org/x/term v0.29.0
-	tailscale.com v1.82.5
+	tailscale.com v1.88.3
 	tailscale.com/client/tailscale/v2 v2.0.0-20250502205821-61a211e0f308
 )
 
