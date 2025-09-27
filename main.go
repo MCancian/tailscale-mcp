@@ -32,10 +32,12 @@ type CLI struct {
 	Debug    bool   `short:"d"`
 	Version  bool   `short:"v"`
 	Stdio    bool   `help:"Use stdio mode instead of HTTP" default:"false"`
+	DisableGrants bool `help:"Disable OAuth grants enforcement (allow all tools/resources)" env:"TS_DISABLE_GRANTS" default:"false"`
 }
 
 var buildVersion = "0.0.2"
 var logger *zap.Logger
+var disableGrants bool
 
 // MCPCapability represents MCP-specific capabilities from Tailscale grants
 type MCPCapability struct {
@@ -162,6 +164,11 @@ func getTailscaleCapabilities(ctx context.Context) (*MCPCapability, string, erro
 
 // checkToolAccess validates if the user has access to a specific tool
 func checkToolAccess(ctx context.Context, toolName string) error {
+	if disableGrants {
+		// Explicitly disabled by operator; allow all tools
+		logger.Debug("Grants disabled: allowing tool access", zap.String("tool", toolName))
+		return nil
+	}
 	caps, user, err := getTailscaleCapabilities(ctx)
 	if err != nil {
 		logger.Error("Failed to get capabilities", zap.Error(err))
@@ -194,6 +201,11 @@ func checkToolAccess(ctx context.Context, toolName string) error {
 
 // checkResourceAccess validates if the user has access to a specific resource
 func checkResourceAccess(ctx context.Context, resourceURI string) error {
+	if disableGrants {
+		// Explicitly disabled by operator; allow all resources
+		logger.Debug("Grants disabled: allowing resource access", zap.String("resource", resourceURI))
+		return nil
+	}
 	caps, user, err := getTailscaleCapabilities(ctx)
 	if err != nil {
 		logger.Error("Failed to get capabilities", zap.Error(err))
@@ -262,6 +274,9 @@ func main() {
 		return
 	}
 
+	// Set global grants flag early
+	disableGrants = cli.DisableGrants
+
 	logger.Info("Starting ts-mcp",
 		zap.String("version", buildVersion),
 		zap.String("tailnet", cli.Tailnet),
@@ -269,6 +284,7 @@ func main() {
 		zap.Int("port", cli.Port),
 		zap.Bool("debug", cli.Debug),
 		zap.Bool("stdio", cli.Stdio),
+		zap.Bool("disable_grants", disableGrants),
 	)
 
 	tsAdminClient := &tsapi.Client{

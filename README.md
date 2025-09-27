@@ -88,6 +88,7 @@ export TAILSCALE_TAILNET="yourtailnet.com"
 export TS_HOSTNAME="ts-mcp"          # Tailscale hostname (default: ts-mcp)
 export TS_PORT="8080"                # Port to listen on (default: 8080)
 export TS_AUTH_KEY=""                # Tailscale auth key for automatic authentication
+export TS_DISABLE_GRANTS="false"     # Set to true to bypass OAuth grants (useful for local/stdio dev)
 ```
 
 ### Command Line Options
@@ -171,6 +172,13 @@ The server will be accessible via:
 ```bash
 ./ts-mcp --stdio
 ```
+
+If you're testing over stdio (no HTTP/Tailscale request context), there are no Tailscale grants to attach to the request. To avoid "access denied: unable to verify permissions" during local dev, you can temporarily disable grants enforcement:
+
+```bash
+TS_DISABLE_GRANTS=true ./ts-mcp --stdio
+```
+Use this only for trusted local testing. For production over HTTP/Tailscale, keep grants enabled and configure ACLs as shown below.
 
 ## Claude Desktop Integration
 
